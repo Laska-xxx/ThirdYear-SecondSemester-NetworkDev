@@ -1,4 +1,5 @@
 using Feature.Player;
+using Feature.Teams;
 using Mirror;
 using UnityEngine;
 
@@ -11,25 +12,28 @@ namespace Feature.Bullets
         private Vector3 _direction; 
         private BulletPool _pool;
         private int _damage;
+        private Team _shooterTeam;
 
         public void SetPool(BulletPool pool) => _pool = pool;
 
         [Server]
-        public void Init(Vector3 direction, int damage)
+        public void Init(Vector3 direction, int damage, Team team)
         {
             _damage = damage;
+            _shooterTeam = team;
 
             CancelInvoke();
             Invoke(nameof(ReturnToPool), lifeTime);
 
-            RpcInitialize(direction, damage);
+            RpcInitialize(direction, damage, team);
         }
 
         [ClientRpc]
-        private void RpcInitialize(Vector3 direction, int damage)
+        private void RpcInitialize(Vector3 direction, int damage, Team team)
         {
             _direction = direction;
             _damage = damage;
+            _shooterTeam = team;
         }
 
         private void Update()
@@ -45,9 +49,12 @@ namespace Feature.Bullets
             if (!isServer)
                 return;
 
-            if (collision.gameObject.TryGetComponent<PlayerHealth>(out var health))
+            if (collision.gameObject.TryGetComponent<PlayerHealth>(out var health) && collision.gameObject.TryGetComponent<PlayerTeam>(out var hitTeam))
             {
-                health.TakeDamage(_damage);
+                if (hitTeam.CurrentTeam != _shooterTeam) 
+                {
+                    health.TakeDamage(_damage);
+                }
             }
 
             ReturnToPool();

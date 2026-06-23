@@ -7,23 +7,15 @@ namespace Feature.UI
 {
     public class PauseMenuUI : MonoBehaviour
     {
-        public static PauseMenuUI Instance { get; private set; }
-
         [SerializeField] private GameObject pausePanel;
         [SerializeField] private Button disconnectButton;
 
         private InputListener _input;
-        private bool _isPaused = false;
-
-        private void Awake()
-        {
-            Instance = this;
-        }
+        private bool _isPaused;
 
         public void Init(InputListener input)
         {
             _input = input;
-
             _input.OnEscPressed += TogglePause;
         }
 
@@ -35,35 +27,20 @@ namespace Feature.UI
 
         private void OnDestroy()
         {
-            if (_input != null)
-            {
+            if (_input != null) 
                 _input.OnEscPressed -= TogglePause;
-            }
         }
 
         private void TogglePause()
         {
             _isPaused = !_isPaused;
             pausePanel.SetActive(_isPaused);
-
             Cursor.lockState = _isPaused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = _isPaused;
         }
 
-        public void PauseOnDeath()
-        {
-            pausePanel.SetActive(true);
-
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-
-            transform.SetParent(null);
-        }
-
         private void Disconnect()
         {
-            LobbyMenuUI.Instance.ShowMenu();
-
             if (NetworkServer.active && NetworkClient.isConnected)
             {
                 NetworkManager.singleton.StopHost();
@@ -72,8 +49,6 @@ namespace Feature.UI
             {
                 NetworkManager.singleton.StopClient();
             }
-
-            Destroy(gameObject);
         }
     }
 }

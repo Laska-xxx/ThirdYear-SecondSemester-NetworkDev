@@ -16,43 +16,36 @@ namespace Feature.Player
 
         private InputListener _input;
         private float _verticalRotation;
+        private PlayerHealth _health;
 
         private void Awake()
         {
-            if (playerCamera != null)
-                playerCamera.enabled = false;
+            _health = GetComponent<PlayerHealth>();
+            if (playerCamera != null) playerCamera.enabled = false;
         }
 
-        public void Init(InputListener input)
-        {
-            _input = input;
-        }
+        public void Init(InputListener input) => _input = input;
 
         public override void OnStartLocalPlayer()
         {
             base.OnStartLocalPlayer();
-
             Cursor.lockState = CursorLockMode.Locked;
 
             if (playerCamera != null)
             {
                 playerCamera.enabled = true;
-
                 if (!playerCamera.TryGetComponent<AudioListener>(out var listener))
-                {
                     listener = playerCamera.gameObject.AddComponent<AudioListener>();
-                }
-
                 listener.enabled = true;
             }
         }
 
         private void Update()
         {
-            if (!isLocalPlayer || _input == null) return;
+            if (!isLocalPlayer || _input == null || (_health != null && _health.IsDead))
+                return;
 
             Vector2 delta = _input.LookInput * lookSensitivity;
-
             transform.Rotate(Vector3.up, delta.x);
 
             _verticalRotation -= delta.y;

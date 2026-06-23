@@ -3,7 +3,6 @@ using Feature.Bullets;
 using Feature.UI;
 using Mirror;
 using UnityEngine;
-using UnityEngine.Windows;
 
 namespace Feature.Player
 {
@@ -16,26 +15,30 @@ namespace Feature.Player
         [SerializeField] private PlayerHealth health;
         [SerializeField] private PlayerHealthUI healthUI;
         [SerializeField] private PauseMenuUI pauseMenu;
+        [SerializeField] private PlayerTeam team;
+
+        [SerializeField] private GameObject visualsRoot;
+
+        public PlayerMovement Movement => movement;
+        public PlayerViewHandler View => view;
+        public PlayerShooting Shooting => shooting;
+        public PlayerHealth Health => health;
+        public PlayerTeam Team => team;
 
         private InputListener _input;
-        private BulletPool _bulletPool;
 
         public override void OnStartServer()
         {
             base.OnStartServer();
-
-            BulletPool bulletPool = BulletPool.Instance;
-            shooting.InitPool(bulletPool);
+            shooting.InitPool(BulletPool.Instance);
+            health.OnDeath += () => RpcDisableControl();
+            health.OnRespawn += () => RpcEnableControl();
         }
 
         public override void OnStartClient()
         {
             base.OnStartClient();
-
-            if (healthUI != null)
-            {
-                healthUI.Init(health);
-            }
+            healthUI.Init(health);
         }
 
         public override void OnStartLocalPlayer()
@@ -46,15 +49,46 @@ namespace Feature.Player
             _input.Enable();
 
             movement.Init(_input);
-            shooting.InitInput(_input);
             view.Init(_input);
-            health.Init(pauseMenu);
+            shooting.Init(_input, team);
             pauseMenu.Init(_input);
         }
 
         private void OnDestroy()
         {
             _input?.Dispose();
+        }
+
+        [ClientRpc]
+        private void RpcDisableControl()
+        {
+            movement.enabled = false;
+            shooting.enabled = false;
+            view.enabled = false;
+
+            if (visualsRoot != null) visualsRoot.SetActive(false);
+        }
+
+        [ClientRpc]
+        private void RpcEnableControl()
+        {
+            movement.enabled = true;
+            shooting.enabled = true;
+            view.enabled = true;
+
+            if (visualsRoot != null) visualsRoot.SetActive(true);
+        }
+
+        [ClientRpc]
+        public void RpcTeleport(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+
+            if (TryGetComponent<Rigidbody>(out var rb))
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
         }
     }
 }

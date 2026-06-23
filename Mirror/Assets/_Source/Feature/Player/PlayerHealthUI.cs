@@ -19,6 +19,14 @@ namespace Feature.Player
             UpdateUI(_health.CurHealth, _health.MaxHealth);
         }
 
+        private void Start()
+        {
+            if (!isLocalPlayer && hudHealthSlider != null)
+            {
+                hudHealthSlider.gameObject.SetActive(false);
+            }
+        }
+
         public override void OnStartLocalPlayer()
         {
             base.OnStartLocalPlayer();
@@ -31,15 +39,25 @@ namespace Feature.Player
 
         private void OnDisable()
         {
-            _health.HealthChanged -= UpdateUI;
+            if (_health != null)
+            {
+                _health.HealthChanged -= UpdateUI;
+            }
         }
 
         private void UpdateUI(int current, int max)
         {
             float ratio = (float)current / max;
 
-            gameHealthSlider.value = ratio;
-            hudHealthSlider.value = ratio;
+            if (gameHealthSlider != null)
+            {
+                gameHealthSlider.value = ratio;
+            }
+
+            if (hudHealthSlider != null)
+            {
+                hudHealthSlider.value = ratio;
+            }
         }
     }
 }

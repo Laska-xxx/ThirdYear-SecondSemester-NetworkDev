@@ -7,27 +7,19 @@ namespace Feature.UI
 {
     public class LobbyMenuUI : MonoBehaviour
     {
-        public static LobbyMenuUI Instance { get; private set; }
-
-        [SerializeField] private GameObject lobbyPanel;
         [SerializeField] private TMP_InputField ipInput;
         [SerializeField] private Button hostButton;
         [SerializeField] private Button clientButton;
 
         private void Awake()
         {
-            Instance = this;
-
             hostButton.onClick.AddListener(OnHost);
             clientButton.onClick.AddListener(OnClient);
-
-            ShowMenu();
         }
 
         private void OnHost()
         {
             NetworkManager.singleton.StartHost();
-            lobbyPanel.SetActive(false);
         }
 
         private void OnClient()
@@ -42,12 +34,6 @@ namespace Feature.UI
             }
 
             NetworkManager.singleton.StartClient();
-            lobbyPanel.SetActive(false);
-        }
-
-        public void ShowMenu()
-        {
-            lobbyPanel.SetActive(true);
         }
     }
 }

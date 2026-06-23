@@ -13,6 +13,7 @@ namespace Core
 
         public event Action OnShootPressed;
         public event Action OnEscPressed;
+        public event Action OnJumpPressed;
         public InputListener()
         {
             _gameInput = new GameInput();
@@ -24,6 +25,7 @@ namespace Core
 
             _gameInput.Player.Shoot.performed += OnShoot;
             _gameInput.Player.Esc.performed += OnEsc;
+            _gameInput.Player.Jump.performed += OnJump;
         }
         public void Disable()
         {
@@ -31,6 +33,7 @@ namespace Core
 
             _gameInput.Player.Shoot.performed -= OnShoot;
             _gameInput.Player.Esc.performed -= OnEsc;
+            _gameInput.Player.Jump.performed -= OnJump;
 
         }
         public void Dispose()
@@ -40,7 +43,7 @@ namespace Core
 
         private void OnShoot(InputAction.CallbackContext ctx)
         {
-            OnShootPressed.Invoke();
+            OnShootPressed?.Invoke();
         }
 
         private void OnEsc(InputAction.CallbackContext ctx)
@@ -58,7 +61,12 @@ namespace Core
                 _gameInput.Player.Move.Enable();
             }
 
-            OnEscPressed.Invoke();
+            OnEscPressed?.Invoke();
+        }
+
+        private void OnJump(InputAction.CallbackContext ctx)
+        {
+            OnJumpPressed?.Invoke();
         }
     }
 }

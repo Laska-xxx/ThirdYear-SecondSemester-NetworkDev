@@ -1,5 +1,6 @@
-using Feature.Bullets;
 using Core;
+using Feature.Bullets;
+using Feature.Teams;
 using Mirror;
 using UnityEngine;
 
@@ -12,10 +13,13 @@ namespace Feature.Player
 
         private InputListener _input;
         private BulletPool _pool;
+        private PlayerTeam _team;
 
-        public void InitInput(InputListener input)
+        public void Init(InputListener input, PlayerTeam playerTeam)
         {
             _input = input;
+            _team = playerTeam;
+
             _input.OnShootPressed += HandleShoot;
         }
 
@@ -37,17 +41,17 @@ namespace Feature.Player
             if (!isLocalPlayer)
                 return;
 
-            CmdFire(shootPos.forward);
+            CmdFire(shootPos.forward, _team.CurrentTeam);
         }
 
         [Command]
-        private void CmdFire(Vector3 direction) 
+        private void CmdFire(Vector3 direction, Team team) 
         {
-            Shoot(direction);
+            Shoot(direction, team);
         }
 
         [Server]
-        public void Shoot(Vector3 direction)
+        public void Shoot(Vector3 direction, Team team)
         {
             if (_pool == null)
                 return;
@@ -56,7 +60,7 @@ namespace Feature.Player
 
             if (bullet != null)
             {
-                bullet.Init(direction, damage);
+                bullet.Init(direction, damage, team);
             }
         }
     }
